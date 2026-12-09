@@ -1,0 +1,179 @@
+openapi: 3.0.3
+info:
+  title: Portfolio API
+  version: 1.0.0
+  description: |-
+    REST API of the personal portfolio.
+
+    **Single source of truth** - this document drives the server (routing by `operationId`, bearer authentication, role control with `x-roles`, request validation) and the frontend (path, method and parameters of every operation are read from `GET /api/v1/spec`).
+
+    **Authentication** - the portfolio is public and read-only for visitors. Every write operation requires `Authorization: Bearer <token>` obtained with `login`; the only account is the owner account created at server start.
+
+    **Responses** - successful responses look like `{ "status": "success", "message"?: string, "results"?: number, "data": { ... } }`. Errors look like `{ "status": "fail" | "error", "message": string, "errors"?: [...] }`.
+
+    **Files** - the portrait, the project screenshots and the certificate PDFs are exchanged and stored as base64 data URLs.
+servers:
+- url: /api/v1
+  description: Current server
+tags:
+- name: Specification
+- name: Auth
+- name: Portfolio
+- name: Profile
+- name: Education
+- name: Pathways
+- name: Skills
+- name: Certifications
+- name: Projects
+- name: Contact
+security:
+- bearerAuth: []
+paths:
+  /spec:
+    get:
+      tags:
+      - Specification
+      operationId: getApiSpecification
+      summary: OpenAPI specification of this API, as JSON
+      description: The frontend reads this document to find the path, the method and the parameters of every operation from its operationId.
+      security: []
+      responses:
+        '200':
+          description: OpenAPI document
+          content:
+            application/json:
+              schema:
+                type: object
+  /auth/login:
+    post:
+      tags:
+      - Auth
+      operationId: login
+      summary: Log in as the owner
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  message:
+                    type: string
+                  data:
+                    type: object
+                    properties:
+                      token:
+                        type: string
+                      owner:
+                        $ref: '#/components/schemas/Owner'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /auth/me:
+    get:
+      tags:
+      - Auth
+      operationId: getAuthenticatedOwner
+      summary: Account of the authenticated owner
+      x-roles: &id001
+      - OWNER
+      responses:
+        '200':
+          description: Authenticated owner
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  message:
+                    type: string
+                  data:
+                    type: object
+                    properties:
+                      owner:
+                        $ref: '#/components/schemas/Owner'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /auth/credentials:
+    patch:
+      tags:
+      - Auth
+      operationId: updateOwnerCredentials
+      summary: Change the email or the password of the owner
+      description: The current password is always required. A new token is returned because the email is part of the token.
+      x-roles: *id001
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateCredentialsRequest'
+      responses:
+        '200':
+          description: Credentials updated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  message:
+                    type: string
+                  data:
+                    type: object
+                    properties:
+                      token:
+                        type: string
+                      owner:
+                        $ref: '#/components/schemas/Owner'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /portfolio:
+    get:
+      tags:
+      - Portfolio
+      operationId: getPortfolio
+      summary: Whole public portfolio
+      description: Profile and every collection in one call. Visitors have read-only access; empty sections are returned as empty arrays.
+      security: []
+      responses:
+        '200':
+          description: Portfolio
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  message:
+                    type: string
+                  data:
+                    type: object
+                    properties:
+                      portfolio:
+                        $ref: '#/components/schemas/Portfolio'
