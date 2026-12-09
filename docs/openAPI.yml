@@ -1,0 +1,1281 @@
+openapi: 3.0.3
+info:
+  title: Portfolio API
+  version: 1.0.0
+  description: |-
+    REST API of the personal portfolio.
+
+    **Single source of truth** - this document drives the server (routing by `operationId`, bearer authentication, role control with `x-roles`, request validation) and the frontend (path, method and parameters of every operation are read from `GET /api/v1/spec`).
+
+    **Authentication** - the portfolio is public and read-only for visitors. Every write operation requires `Authorization: Bearer <token>` obtained with `login`; the only account is the owner account created at server start.
+
+    **Responses** - successful responses look like `{ "status": "success", "message"?: string, "results"?: number, "data": { ... } }`. Errors look like `{ "status": "fail" | "error", "message": string, "errors"?: [...] }`.
+
+    **Files** - the portrait, the project screenshots and the certificate PDFs are exchanged and stored as base64 data URLs.
+servers:
+- url: /api/v1
+  description: Current server
+tags:
+- name: Specification
+- name: Auth
+- name: Portfolio
+- name: Profile
+- name: Education
+- name: Pathways
+- name: Skills
+- name: Certifications
+- name: Projects
+- name: Contact
+security:
+- bearerAuth: []
+paths:
+  /spec:
+    get:
+      tags:
+      - Specification
+      operationId: getApiSpecification
+      summary: OpenAPI specification of this API, as JSON
+      description: The frontend reads this document to find the path, the method and the parameters of every operation from its operationId.
+      security: []
+      responses:
+        '200':
+          description: OpenAPI document
+          content:
+            application/json:
+              schema:
+                type: object
+  /auth/login:
+    post:
+      tags:
+      - Auth
+      operationId: login
+      summary: Log in as the owner
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  message:
+                    type: string
+                  data:
+                    type: object
+                    properties:
+                      token:
+                        type: string
+                      owner:
+                        $ref: '#/components/schemas/Owner'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /auth/me:
+    get:
+      tags:
+      - Auth
+      operationId: getAuthenticatedOwner
+      summary: Account of the authenticated owner
+      x-roles: &id001
+      - OWNER
+      responses:
+        '200':
+          description: Authenticated owner
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  message:
+                    type: string
+                  data:
+                    type: object
+                    properties:
+                      owner:
+                        $ref: '#/components/schemas/Owner'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /auth/credentials:
+    patch:
+      tags:
+      - Auth
+      operationId: updateOwnerCredentials
+      summary: Change the email or the password of the owner
+      description: The current password is always required. A new token is returned because the email is part of the token.
+      x-roles: *id001
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateCredentialsRequest'
+      responses:
+        '200':
+          description: Credentials updated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  message:
+                    type: string
+                  data:
+                    type: object
+                    properties:
+                      token:
+                        type: string
+                      owner:
+                        $ref: '#/components/schemas/Owner'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /portfolio:
+    get:
+      tags:
+      - Portfolio
+      operationId: getPortfolio
+      summary: Whole public portfolio
+      description: Profile and every collection in one call. Visitors have read-only access; empty sections are returned as empty arrays.
+      security: []
+      responses:
+        '200':
+          description: Portfolio
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  message:
+                    type: string
+                  data:
+                    type: object
+                    properties:
+                      portfolio:
+                        $ref: '#/components/schemas/Portfolio'
+  /profile:
+    put:
+      tags:
+      - Profile
+      operationId: updateProfile
+      summary: Update the profile of the owner
+      x-roles: *id001
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateProfileRequest'
+      responses:
+        '200':
+          description: Profile updated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  message:
+                    type: string
+                  data:
+                    type: object
+                    properties:
+                      profile:
+                        $ref: '#/components/schemas/Profile'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /education:
+    post:
+      tags:
+      - Education
+      operationId: createEducation
+      summary: Create education entrie
+      x-roles: *id001
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateEducationRequest'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  message:
+                    type: string
+                  data:
+                    type: object
+                    properties:
+                      education:
+                        $ref: '#/components/schemas/Education'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /education/{id}:
+    patch:
+      tags:
+      - Education
+      operationId: updateEducation
+      summary: Update education entrie
+      x-roles: *id001
+      parameters:
+      - &id002
+        $ref: '#/components/parameters/IdPath'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateEducationRequest'
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  message:
+                    type: string
+                  data:
+                    type: object
+                    properties:
+                      education:
+                        $ref: '#/components/schemas/Education'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      tags:
+      - Education
+      operationId: deleteEducation
+      summary: Delete education entrie
+      x-roles: *id001
+      parameters:
+      - *id002
+      responses:
+        '204':
+          description: Deleted
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /pathways:
+    post:
+      tags:
+      - Pathways
+      operationId: createPathway
+      summary: Create pathway
+      x-roles: *id001
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreatePathwayRequest'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  message:
+                    type: string
+                  data:
+                    type: object
+                    properties:
+                      pathway:
+                        $ref: '#/components/schemas/Pathway'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /pathways/{id}:
+    patch:
+      tags:
+      - Pathways
+      operationId: updatePathway
+      summary: Update pathway
+      x-roles: *id001
+      parameters:
+      - *id002
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdatePathwayRequest'
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  message:
+                    type: string
+                  data:
+                    type: object
+                    properties:
+                      pathway:
+                        $ref: '#/components/schemas/Pathway'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      tags:
+      - Pathways
+      operationId: deletePathway
+      summary: Delete pathway
+      x-roles: *id001
+      parameters:
+      - *id002
+      responses:
+        '204':
+          description: Deleted
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /skill-categories:
+    post:
+      tags:
+      - Skills
+      operationId: createSkillCategory
+      summary: Create skill categorie
+      x-roles: *id001
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateSkillCategoryRequest'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  message:
+                    type: string
+                  data:
+                    type: object
+                    properties:
+                      skillCategory:
+                        $ref: '#/components/schemas/SkillCategory'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /skill-categories/{id}:
+    patch:
+      tags:
+      - Skills
+      operationId: updateSkillCategory
+      summary: Update skill categorie
+      x-roles: *id001
+      parameters:
+      - *id002
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateSkillCategoryRequest'
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  message:
+                    type: string
+                  data:
+                    type: object
+                    properties:
+                      skillCategory:
+                        $ref: '#/components/schemas/SkillCategory'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      tags:
+      - Skills
+      operationId: deleteSkillCategory
+      summary: Delete skill categorie
+      x-roles: *id001
+      parameters:
+      - *id002
+      responses:
+        '204':
+          description: Deleted
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /skill-categories/{id}/skills:
+    post:
+      tags:
+      - Skills
+      operationId: createSkill
+      summary: Add a skill to a category
+      x-roles: *id001
+      parameters:
+      - *id002
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateSkillRequest'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  message:
+                    type: string
+                  data:
+                    type: object
+                    properties:
+                      skill:
+                        $ref: '#/components/schemas/Skill'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /skills/{id}:
+    patch:
+      tags:
+      - Skills
+      operationId: updateSkill
+      summary: Update a skill
+      x-roles: *id001
+      parameters:
+      - *id002
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateSkillRequest'
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  message:
+                    type: string
+                  data:
+                    type: object
+                    properties:
+                      skill:
+                        $ref: '#/components/schemas/Skill'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      tags:
+      - Skills
+      operationId: deleteSkill
+      summary: Delete a skill
+      x-roles: *id001
+      parameters:
+      - *id002
+      responses:
+        '204':
+          description: Deleted
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /certifications:
+    post:
+      tags:
+      - Certifications
+      operationId: createCertification
+      summary: Create certification
+      x-roles: *id001
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateCertificationRequest'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  message:
+                    type: string
+                  data:
+                    type: object
+                    properties:
+                      certification:
+                        $ref: '#/components/schemas/Certification'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /certifications/{id}:
+    patch:
+      tags:
+      - Certifications
+      operationId: updateCertification
+      summary: Update certification
+      x-roles: *id001
+      parameters:
+      - *id002
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateCertificationRequest'
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  message:
+                    type: string
+                  data:
+                    type: object
+                    properties:
+                      certification:
+                        $ref: '#/components/schemas/Certification'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      tags:
+      - Certifications
+      operationId: deleteCertification
+      summary: Delete certification
+      x-roles: *id001
+      parameters:
+      - *id002
+      responses:
+        '204':
+          description: Deleted
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /projects:
+    post:
+      tags:
+      - Projects
+      operationId: createProject
+      summary: Create project
+      x-roles: *id001
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateProjectRequest'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  message:
+                    type: string
+                  data:
+                    type: object
+                    properties:
+                      project:
+                        $ref: '#/components/schemas/Project'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /projects/{id}:
+    patch:
+      tags:
+      - Projects
+      operationId: updateProject
+      summary: Update project
+      x-roles: *id001
+      parameters:
+      - *id002
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateProjectRequest'
+      responses:
+        '200':
+          description: Updated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  message:
+                    type: string
+                  data:
+                    type: object
+                    properties:
+                      project:
+                        $ref: '#/components/schemas/Project'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    delete:
+      tags:
+      - Projects
+      operationId: deleteProject
+      summary: Delete project
+      x-roles: *id001
+      parameters:
+      - *id002
+      responses:
+        '204':
+          description: Deleted
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+  /contact:
+    post:
+      tags:
+      - Contact
+      operationId: createContactMessage
+      summary: Send a message to the owner
+      description: The message is stored and forwarded by email to the owner.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateContactMessageRequest'
+      responses:
+        '201':
+          description: Message received
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  message:
+                    type: string
+                  data:
+                    type: object
+                    properties:
+                      contactMessage:
+                        $ref: '#/components/schemas/ContactMessage'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+  /contact/messages:
+    get:
+      tags:
+      - Contact
+      operationId: listContactMessages
+      summary: List the messages received
+      x-roles: *id001
+      responses:
+        '200':
+          description: Messages
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: success
+                  message:
+                    type: string
+                  results:
+                    type: integer
+                  data:
+                    type: object
+                    properties:
+                      messages:
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/ContactMessage'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /contact/messages/{id}:
+    delete:
+      tags:
+      - Contact
+      operationId: deleteContactMessage
+      summary: Delete a message
+      x-roles: *id001
+      parameters:
+      - *id002
+      responses:
+        '204':
+          description: Deleted
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    IdPath:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+  responses:
+    ValidationError:
+      description: Invalid input data
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    Unauthorized:
+      description: Missing, invalid or expired token
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    Forbidden:
+      description: The credentials are not allowed to perform this operation
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    NotFound:
+      description: Resource not found
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    Conflict:
+      description: The resource is not in a state that allows this operation
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+  schemas:
+    ProjectStatus:
+      type: string
+      enum:
+      - COMPLETED
+      - IN_PROGRESS
+      - UPCOMING
+    LoginRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 1
+      required:
+      - email
+      - password
+    Owner:
+      type: object
+      properties:
+        id: &id004
+          type: string
+          format: uuid
+        email:
+          type: string
+          format: email
+        createdAt:
+          type: string
+          format: date-time
+    UpdateCredentialsRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        currentPassword:
+          type: string
+          minLength: 1
+        email:
+          type: string
+          format: email
+        newPassword:
+          type: string
+          minLength: 8
+      required:
+      - currentPassword
+    Profile:
+      type: object
+      properties: &id003
+        fullName:
+          type: string
+        role:
+          type: string
+        tagline:
+          type: string
+        bio:
+          type: string
+        approach:
+          type: string
+        interests:
+          type: array
+          items: &id032
+            type: string
+        portrait:
+          type: string
+          nullable: true
+          description: Image as a base64 data URL
+        email:
+          type: string
+        githubUrl:
+          type: string
+        linkedinUrl:
+          type: string
+        location:
+          type: string
+    UpdateProfileRequest:
+      type: object
+      additionalProperties: false
+      properties: *id003
+    Education:
+      type: object
+      properties:
+        id: *id004
+        period: &id005
+          type: string
+        degree: &id006
+          type: string
+          minLength: 1
+        institution: &id007
+          type: string
+          minLength: 1
+        milestone: &id008
+          type: string
+        position: &id009
+          type: integer
+          minimum: 0
+    CreateEducationRequest:
+      type: object
+      additionalProperties: false
+      properties: &id010
+        period: *id005
+        degree: *id006
+        institution: *id007
+        milestone: *id008
+        position: *id009
+      required:
+      - degree
+      - institution
+    UpdateEducationRequest:
+      type: object
+      additionalProperties: false
+      properties: *id010
+    Pathway:
+      type: object
+      properties:
+        id: *id004
+        title: &id011
+          type: string
+          minLength: 1
+        period: &id012
+          type: string
+        description: &id013
+          type: string
+        position: &id014
+          type: integer
+          minimum: 0
+    CreatePathwayRequest:
+      type: object
+      additionalProperties: false
+      properties: &id015
+        title: *id011
+        period: *id012
+        description: *id013
+        position: *id014
+      required:
+      - title
+    UpdatePathwayRequest:
+      type: object
+      additionalProperties: false
+      properties: *id015
+    Skill:
+      type: object
+      properties:
+        id: *id004
+        categoryId:
+          type: string
+          format: uuid
+        name: &id016
+          type: string
+          minLength: 1
+        level: &id017
+          type: string
+        position: &id018
+          type: integer
+          minimum: 0
+    CreateSkillRequest:
+      type: object
+      additionalProperties: false
+      properties: &id019
+        name: *id016
+        level: *id017
+        position: *id018
+      required:
+      - name
+    UpdateSkillRequest:
+      type: object
+      additionalProperties: false
+      properties: *id019
+    SkillCategory:
+      type: object
+      properties:
+        id: *id004
+        skills:
+          type: array
+          items:
+            $ref: '#/components/schemas/Skill'
+        title: &id020
+          type: string
+          minLength: 1
+        icon: &id021
+          type: string
+        position: &id022
+          type: integer
+          minimum: 0
+    CreateSkillCategoryRequest:
+      type: object
+      additionalProperties: false
+      properties: &id023
+        title: *id020
+        icon: *id021
+        position: *id022
+      required:
+      - title
+    UpdateSkillCategoryRequest:
+      type: object
+      additionalProperties: false
+      properties: *id023
+    Certification:
+      type: object
+      properties:
+        id: *id004
+        title: &id024
+          type: string
+          minLength: 1
+        issuer: &id025
+          type: string
+        issuedDate: &id026
+          type: string
+        credentialId: &id027
+          type: string
+        pdfName: &id028
+          type: string
+          nullable: true
+        pdfData: &id029
+          type: string
+          nullable: true
+          description: PDF as a base64 data URL
+        position: &id030
+          type: integer
+          minimum: 0
+    CreateCertificationRequest:
+      type: object
+      additionalProperties: false
+      properties: &id031
+        title: *id024
+        issuer: *id025
+        issuedDate: *id026
+        credentialId: *id027
+        pdfName: *id028
+        pdfData: *id029
+        position: *id030
+      required:
+      - title
+    UpdateCertificationRequest:
+      type: object
+      additionalProperties: false
+      properties: *id031
+    Project:
+      type: object
+      properties:
+        id: *id004
+        title: &id033
+          type: string
+          minLength: 1
+        status: &id034
+          $ref: '#/components/schemas/ProjectStatus'
+        period: &id035
+          type: string
+        role: &id036
+          type: string
+        shortSummary: &id037
+          type: string
+        fullDescription: &id038
+          type: string
+        tags: &id039
+          type: array
+          items: *id032
+        repoUrl: &id040
+          type: string
+        demoUrl: &id041
+          type: string
+        screenshot: &id042
+          type: string
+          nullable: true
+          description: Image as a base64 data URL
+        position: &id043
+          type: integer
+          minimum: 0
+    CreateProjectRequest:
+      type: object
+      additionalProperties: false
+      properties: &id044
+        title: *id033
+        status: *id034
+        period: *id035
+        role: *id036
+        shortSummary: *id037
+        fullDescription: *id038
+        tags: *id039
+        repoUrl: *id040
+        demoUrl: *id041
+        screenshot: *id042
+        position: *id043
+      required:
+      - title
+    UpdateProjectRequest:
+      type: object
+      additionalProperties: false
+      properties: *id044
+    ContactMessage:
+      type: object
+      properties:
+        id: *id004
+        name: *id032
+        email: *id032
+        message: *id032
+        createdAt:
+          type: string
+          format: date-time
+    CreateContactMessageRequest:
+      type: object
+      additionalProperties: false
+      properties:
+        name:
+          type: string
+          minLength: 2
+          maxLength: 200
+        email:
+          type: string
+          format: email
+        message:
+          type: string
+          minLength: 10
+          maxLength: 5000
+      required:
+      - name
+      - email
+      - message
+    Portfolio:
+      type: object
+      properties:
+        profile:
+          $ref: '#/components/schemas/Profile'
+        education:
+          type: array
+          items:
+            $ref: '#/components/schemas/Education'
+        pathways:
+          type: array
+          items:
+            $ref: '#/components/schemas/Pathway'
+        skillCategories:
+          type: array
+          items:
+            $ref: '#/components/schemas/SkillCategory'
+        certifications:
+          type: array
+          items:
+            $ref: '#/components/schemas/Certification'
+        projects:
+          type: array
+          items:
+            $ref: '#/components/schemas/Project'
+    ErrorResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          enum:
+          - fail
+          - error
+        message: *id032
+        errors:
+          type: array
+          items:
+            type: object
+            properties:
+              field: *id032
+              message: *id032

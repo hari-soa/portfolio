@@ -1,10 +1,17 @@
 import express from "express";
+import swaggerUi from "swagger-ui-express";
 import cors from "cors";
 import helmet from "helmet";
 import { globalErrorHandler } from "./middlewares/errorHandler";
 import { AppError } from "./utils/AppError";
 import { connectDB } from "./config/db";
 import { startKeepAlive } from "./utils/keepAlive";
+import {
+  API_PREFIX,
+  DOCS_PATH,
+  SPEC_PATH,
+  specification,
+} from "./utils/specification";
 
 const DEFAULT_PORT = 3000;
 const JSON_BODY_LIMIT = "15mb";
@@ -12,12 +19,20 @@ const JSON_BODY_LIMIT = "15mb";
 const app = express();
 const PORT = Number(process.env.PORT) || DEFAULT_PORT;
 
+app.use(
+  DOCS_PATH,
+  swaggerUi.serve,
+  swaggerUi.setup(specification as swaggerUi.JsonObject, {
+    customSiteTitle: "Portfolio API",
+  }),
+);
+
 app.use(helmet({ crossOriginResourcePolicy: { policy: "cross-origin" } }));
 app.use(cors());
 app.use(express.json({ limit: JSON_BODY_LIMIT }));
 
 app.get("/", (_req, res) => {
-  res.status(200).json({ status: "success", data: { api: "portfolio" } });
+  res.status(200).json({ status: "success", data: { api: API_PREFIX, documentation: DOCS_PATH, specification: SPEC_PATH } });
 });
 
 app.all(/(.*)/, (req, _res, next) => {
