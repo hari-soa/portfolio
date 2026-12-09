@@ -3,8 +3,10 @@ import swaggerUi from "swagger-ui-express";
 import cors from "cors";
 import helmet from "helmet";
 import { globalErrorHandler } from "./middlewares/errorHandler";
+import { createSpecificationMiddleware } from "./middlewares/validateMiddlewares";
 import { AppError } from "./utils/AppError";
 import { connectDB } from "./config/db";
+import { seedOwner } from "./seeders/ownerSeeder";
 import { startKeepAlive } from "./utils/keepAlive";
 import {
   API_PREFIX,
@@ -35,6 +37,8 @@ app.get("/", (_req, res) => {
   res.status(200).json({ status: "success", data: { api: API_PREFIX, documentation: DOCS_PATH, specification: SPEC_PATH } });
 });
 
+app.use(createSpecificationMiddleware());
+
 app.all(/(.*)/, (req, _res, next) => {
   next(new AppError(`Cannot find ${req.originalUrl} on this server!`, 404));
 });
@@ -44,6 +48,7 @@ app.use(globalErrorHandler);
 const startServer = async (): Promise<void> => {
   try {
     await connectDB();
+    await seedOwner();
 
     app.listen(PORT, () => {
       console.log(`Server running on http://localhost:${PORT}`);
