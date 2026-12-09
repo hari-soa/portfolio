@@ -1,0 +1,3 @@
+CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
+
+CREATE TYPE project_status_enum AS ENUM ('COMPLETED', 'IN_PROGRESS', 'UPCOMING');
