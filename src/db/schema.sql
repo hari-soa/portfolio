@@ -67,3 +67,35 @@ CREATE TABLE skills (
 );
 
 CREATE INDEX idx_skills_category ON skills(category_id);
+
+CREATE TABLE certifications (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    title VARCHAR(255) NOT NULL,
+    issuer VARCHAR(255) NOT NULL DEFAULT '',
+    issued_date VARCHAR(100) NOT NULL DEFAULT '',
+    credential_id VARCHAR(255) NOT NULL DEFAULT '',
+    pdf_name VARCHAR(255),
+    pdf_data TEXT,
+    position INT NOT NULL DEFAULT 0,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE projects (
+    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+    title VARCHAR(255) NOT NULL,
+    status project_status_enum NOT NULL DEFAULT 'IN_PROGRESS',
+    period VARCHAR(100) NOT NULL DEFAULT '',
+    role VARCHAR(200) NOT NULL DEFAULT '',
+    short_summary TEXT NOT NULL DEFAULT '',
+    full_description TEXT NOT NULL DEFAULT '',
+    tags TEXT[] NOT NULL DEFAULT '{}',
+    repo_url TEXT NOT NULL DEFAULT '',
+    demo_url TEXT NOT NULL DEFAULT '',
+    screenshot TEXT,
+    position INT NOT NULL DEFAULT 0,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX idx_projects_status ON projects(status);
