@@ -971,8 +971,10 @@ components:
       properties: &id003
         fullName:
           type: string
+          maxLength: 200
         role:
           type: string
+          maxLength: 200
         tagline:
           type: string
         bio:
@@ -989,12 +991,14 @@ components:
           description: Image as a base64 data URL
         email:
           type: string
+          maxLength: 255
         githubUrl:
           type: string
         linkedinUrl:
           type: string
         location:
           type: string
+          maxLength: 200
     UpdateProfileRequest:
       type: object
       additionalProperties: false
@@ -1005,12 +1009,15 @@ components:
         id: *id004
         period: &id005
           type: string
+          maxLength: 100
         degree: &id006
           type: string
           minLength: 1
+          maxLength: 255
         institution: &id007
           type: string
           minLength: 1
+          maxLength: 255
         milestone: &id008
           type: string
         position: &id009
@@ -1039,8 +1046,10 @@ components:
         title: &id011
           type: string
           minLength: 1
+          maxLength: 255
         period: &id012
           type: string
+          maxLength: 100
         description: &id013
           type: string
         position: &id014
@@ -1070,8 +1079,10 @@ components:
         name: &id016
           type: string
           minLength: 1
+          maxLength: 150
         level: &id017
           type: string
+          maxLength: 100
         position: &id018
           type: integer
           minimum: 0
@@ -1099,8 +1110,10 @@ components:
         title: &id020
           type: string
           minLength: 1
+          maxLength: 255
         icon: &id021
           type: string
+          maxLength: 30
         position: &id022
           type: integer
           minimum: 0
@@ -1124,15 +1137,20 @@ components:
         title: &id024
           type: string
           minLength: 1
+          maxLength: 255
         issuer: &id025
           type: string
+          maxLength: 255
         issuedDate: &id026
           type: string
+          maxLength: 100
         credentialId: &id027
           type: string
+          maxLength: 255
         pdfName: &id028
           type: string
           nullable: true
+          maxLength: 255
         pdfData: &id029
           type: string
           nullable: true
@@ -1164,12 +1182,15 @@ components:
         title: &id033
           type: string
           minLength: 1
+          maxLength: 255
         status: &id034
           $ref: '#/components/schemas/ProjectStatus'
         period: &id035
           type: string
+          maxLength: 100
         role: &id036
           type: string
+          maxLength: 200
         shortSummary: &id037
           type: string
         fullDescription: &id038
