@@ -4,6 +4,8 @@ import { authController } from "../controllers/authController";
 import { profileController } from "../controllers/profileController";
 import { educationController } from "../controllers/educationController";
 import { pathwayController } from "../controllers/pathwayController";
+import { skillCategoryController } from "../controllers/skillCategoryController";
+import { skillController } from "../controllers/skillController";
 import { portfolioController } from "../controllers/portfolioController";
 
 export const operationHandlers: Record<string, RequestHandler> = {
@@ -13,4 +15,6 @@ export const operationHandlers: Record<string, RequestHandler> = {
   ...portfolioController,
   ...educationController,
   ...pathwayController,
+  ...skillCategoryController,
+  ...skillController,
 };
