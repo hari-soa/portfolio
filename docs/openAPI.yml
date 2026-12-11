@@ -1015,8 +1015,12 @@ components:
           maxLength: 255
         githubUrl:
           type: string
+          pattern: ^(https?://\S+)?$
+          maxLength: 500
         linkedinUrl:
           type: string
+          pattern: ^(https?://\S+)?$
+          maxLength: 500
         location:
           type: string
           maxLength: 200
@@ -1049,8 +1053,12 @@ components:
           maxLength: 255
         githubUrl:
           type: string
+          pattern: ^(https?://\S+)?$
+          maxLength: 500
         linkedinUrl:
           type: string
+          pattern: ^(https?://\S+)?$
+          maxLength: 500
         location:
           type: string
           maxLength: 200
@@ -1382,12 +1390,19 @@ components:
           type: string
         tags:
           type: array
+          maxItems: 20
           items:
             type: string
+            minLength: 1
+            maxLength: 50
         repoUrl:
           type: string
+          pattern: ^(https?://\S+)?$
+          maxLength: 500
         demoUrl:
           type: string
+          pattern: ^(https?://\S+)?$
+          maxLength: 500
         screenshot:
           type: string
           nullable: true
@@ -1417,12 +1432,19 @@ components:
           type: string
         tags:
           type: array
+          maxItems: 20
           items:
             type: string
+            minLength: 1
+            maxLength: 50
         repoUrl:
           type: string
+          pattern: ^(https?://\S+)?$
+          maxLength: 500
         demoUrl:
           type: string
+          pattern: ^(https?://\S+)?$
+          maxLength: 500
         screenshot:
           type: string
           nullable: true
@@ -1454,12 +1476,19 @@ components:
           type: string
         tags:
           type: array
+          maxItems: 20
           items:
             type: string
+            minLength: 1
+            maxLength: 50
         repoUrl:
           type: string
+          pattern: ^(https?://\S+)?$
+          maxLength: 500
         demoUrl:
           type: string
+          pattern: ^(https?://\S+)?$
+          maxLength: 500
         screenshot:
           type: string
           nullable: true
