@@ -87,7 +87,7 @@ paths:
       - Auth
       operationId: getAuthenticatedOwner
       summary: Account of the authenticated owner
-      x-roles: &id001
+      x-roles:
       - OWNER
       responses:
         '200':
@@ -118,7 +118,8 @@ paths:
       operationId: updateOwnerCredentials
       summary: Change the email or the password of the owner
       description: The current password is always required. A new token is returned because the email is part of the token.
-      x-roles: *id001
+      x-roles:
+      - OWNER
       requestBody:
         required: true
         content:
@@ -183,7 +184,8 @@ paths:
       - Profile
       operationId: updateProfile
       summary: Update the profile of the owner
-      x-roles: *id001
+      x-roles:
+      - OWNER
       requestBody:
         required: true
         content:
@@ -220,7 +222,8 @@ paths:
       - Education
       operationId: createEducation
       summary: Create education entrie
-      x-roles: *id001
+      x-roles:
+      - OWNER
       requestBody:
         required: true
         content:
@@ -257,10 +260,10 @@ paths:
       - Education
       operationId: updateEducation
       summary: Update education entrie
-      x-roles: *id001
+      x-roles:
+      - OWNER
       parameters:
-      - &id002
-        $ref: '#/components/parameters/IdPath'
+      - $ref: '#/components/parameters/IdPath'
       requestBody:
         required: true
         content:
@@ -298,9 +301,10 @@ paths:
       - Education
       operationId: deleteEducation
       summary: Delete education entrie
-      x-roles: *id001
+      x-roles:
+      - OWNER
       parameters:
-      - *id002
+      - $ref: '#/components/parameters/IdPath'
       responses:
         '204':
           description: Deleted
@@ -316,7 +320,8 @@ paths:
       - Pathways
       operationId: createPathway
       summary: Create pathway
-      x-roles: *id001
+      x-roles:
+      - OWNER
       requestBody:
         required: true
         content:
@@ -353,9 +358,10 @@ paths:
       - Pathways
       operationId: updatePathway
       summary: Update pathway
-      x-roles: *id001
+      x-roles:
+      - OWNER
       parameters:
-      - *id002
+      - $ref: '#/components/parameters/IdPath'
       requestBody:
         required: true
         content:
@@ -393,9 +399,10 @@ paths:
       - Pathways
       operationId: deletePathway
       summary: Delete pathway
-      x-roles: *id001
+      x-roles:
+      - OWNER
       parameters:
-      - *id002
+      - $ref: '#/components/parameters/IdPath'
       responses:
         '204':
           description: Deleted
@@ -411,7 +418,8 @@ paths:
       - Skills
       operationId: createSkillCategory
       summary: Create skill categorie
-      x-roles: *id001
+      x-roles:
+      - OWNER
       requestBody:
         required: true
         content:
@@ -448,9 +456,10 @@ paths:
       - Skills
       operationId: updateSkillCategory
       summary: Update skill categorie
-      x-roles: *id001
+      x-roles:
+      - OWNER
       parameters:
-      - *id002
+      - $ref: '#/components/parameters/IdPath'
       requestBody:
         required: true
         content:
@@ -488,9 +497,10 @@ paths:
       - Skills
       operationId: deleteSkillCategory
       summary: Delete skill categorie
-      x-roles: *id001
+      x-roles:
+      - OWNER
       parameters:
-      - *id002
+      - $ref: '#/components/parameters/IdPath'
       responses:
         '204':
           description: Deleted
@@ -506,9 +516,10 @@ paths:
       - Skills
       operationId: createSkill
       summary: Add a skill to a category
-      x-roles: *id001
+      x-roles:
+      - OWNER
       parameters:
-      - *id002
+      - $ref: '#/components/parameters/IdPath'
       requestBody:
         required: true
         content:
@@ -547,9 +558,10 @@ paths:
       - Skills
       operationId: updateSkill
       summary: Update a skill
-      x-roles: *id001
+      x-roles:
+      - OWNER
       parameters:
-      - *id002
+      - $ref: '#/components/parameters/IdPath'
       requestBody:
         required: true
         content:
@@ -587,9 +599,10 @@ paths:
       - Skills
       operationId: deleteSkill
       summary: Delete a skill
-      x-roles: *id001
+      x-roles:
+      - OWNER
       parameters:
-      - *id002
+      - $ref: '#/components/parameters/IdPath'
       responses:
         '204':
           description: Deleted
@@ -605,7 +618,8 @@ paths:
       - Certifications
       operationId: createCertification
       summary: Create certification
-      x-roles: *id001
+      x-roles:
+      - OWNER
       requestBody:
         required: true
         content:
@@ -642,9 +656,10 @@ paths:
       - Certifications
       operationId: updateCertification
       summary: Update certification
-      x-roles: *id001
+      x-roles:
+      - OWNER
       parameters:
-      - *id002
+      - $ref: '#/components/parameters/IdPath'
       requestBody:
         required: true
         content:
@@ -682,9 +697,10 @@ paths:
       - Certifications
       operationId: deleteCertification
       summary: Delete certification
-      x-roles: *id001
+      x-roles:
+      - OWNER
       parameters:
-      - *id002
+      - $ref: '#/components/parameters/IdPath'
       responses:
         '204':
           description: Deleted
@@ -700,7 +716,8 @@ paths:
       - Projects
       operationId: createProject
       summary: Create project
-      x-roles: *id001
+      x-roles:
+      - OWNER
       requestBody:
         required: true
         content:
@@ -737,9 +754,10 @@ paths:
       - Projects
       operationId: updateProject
       summary: Update project
-      x-roles: *id001
+      x-roles:
+      - OWNER
       parameters:
-      - *id002
+      - $ref: '#/components/parameters/IdPath'
       requestBody:
         required: true
         content:
@@ -777,9 +795,10 @@ paths:
       - Projects
       operationId: deleteProject
       summary: Delete project
-      x-roles: *id001
+      x-roles:
+      - OWNER
       parameters:
-      - *id002
+      - $ref: '#/components/parameters/IdPath'
       responses:
         '204':
           description: Deleted
@@ -829,7 +848,8 @@ paths:
       - Contact
       operationId: listContactMessages
       summary: List the messages received
-      x-roles: *id001
+      x-roles:
+      - OWNER
       responses:
         '200':
           description: Messages
@@ -862,9 +882,10 @@ paths:
       - Contact
       operationId: deleteContactMessage
       summary: Delete a message
-      x-roles: *id001
+      x-roles:
+      - OWNER
       parameters:
-      - *id002
+      - $ref: '#/components/parameters/IdPath'
       responses:
         '204':
           description: Deleted
@@ -942,7 +963,7 @@ components:
     Owner:
       type: object
       properties:
-        id: &id004
+        id:
           type: string
           format: uuid
         email:
@@ -968,7 +989,7 @@ components:
       - currentPassword
     Profile:
       type: object
-      properties: &id003
+      properties:
         fullName:
           type: string
           maxLength: 200
@@ -983,7 +1004,7 @@ components:
           type: string
         interests:
           type: array
-          items: &id032
+          items:
             type: string
         portrait:
           type: string
@@ -1002,241 +1023,462 @@ components:
     UpdateProfileRequest:
       type: object
       additionalProperties: false
-      properties: *id003
+      properties:
+        fullName:
+          type: string
+          maxLength: 200
+        role:
+          type: string
+          maxLength: 200
+        tagline:
+          type: string
+        bio:
+          type: string
+        approach:
+          type: string
+        interests:
+          type: array
+          items:
+            type: string
+        portrait:
+          type: string
+          nullable: true
+          description: Image as a base64 data URL
+        email:
+          type: string
+          maxLength: 255
+        githubUrl:
+          type: string
+        linkedinUrl:
+          type: string
+        location:
+          type: string
+          maxLength: 200
     Education:
       type: object
       properties:
-        id: *id004
-        period: &id005
+        id:
+          type: string
+          format: uuid
+        period:
           type: string
           maxLength: 100
-        degree: &id006
+        degree:
           type: string
           minLength: 1
           maxLength: 255
-        institution: &id007
+        institution:
           type: string
           minLength: 1
           maxLength: 255
-        milestone: &id008
+        milestone:
           type: string
-        position: &id009
+        position:
           type: integer
           minimum: 0
     CreateEducationRequest:
       type: object
       additionalProperties: false
-      properties: &id010
-        period: *id005
-        degree: *id006
-        institution: *id007
-        milestone: *id008
-        position: *id009
+      properties:
+        period:
+          type: string
+          maxLength: 100
+        degree:
+          type: string
+          minLength: 1
+          maxLength: 255
+        institution:
+          type: string
+          minLength: 1
+          maxLength: 255
+        milestone:
+          type: string
+        position:
+          type: integer
+          minimum: 0
       required:
       - degree
       - institution
     UpdateEducationRequest:
       type: object
       additionalProperties: false
-      properties: *id010
-    Pathway:
-      type: object
       properties:
-        id: *id004
-        title: &id011
+        period:
+          type: string
+          maxLength: 100
+        degree:
           type: string
           minLength: 1
           maxLength: 255
-        period: &id012
+        institution:
+          type: string
+          minLength: 1
+          maxLength: 255
+        milestone:
+          type: string
+        position:
+          type: integer
+          minimum: 0
+    Pathway:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+          minLength: 1
+          maxLength: 255
+        period:
           type: string
           maxLength: 100
-        description: &id013
+        description:
           type: string
-        position: &id014
+        position:
           type: integer
           minimum: 0
     CreatePathwayRequest:
       type: object
       additionalProperties: false
-      properties: &id015
-        title: *id011
-        period: *id012
-        description: *id013
-        position: *id014
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 255
+        period:
+          type: string
+          maxLength: 100
+        description:
+          type: string
+        position:
+          type: integer
+          minimum: 0
       required:
       - title
     UpdatePathwayRequest:
       type: object
       additionalProperties: false
-      properties: *id015
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 255
+        period:
+          type: string
+          maxLength: 100
+        description:
+          type: string
+        position:
+          type: integer
+          minimum: 0
     Skill:
       type: object
       properties:
-        id: *id004
+        id:
+          type: string
+          format: uuid
         categoryId:
           type: string
           format: uuid
-        name: &id016
+        name:
           type: string
           minLength: 1
           maxLength: 150
-        level: &id017
+        level:
           type: string
           maxLength: 100
-        position: &id018
+        position:
           type: integer
           minimum: 0
     CreateSkillRequest:
       type: object
       additionalProperties: false
-      properties: &id019
-        name: *id016
-        level: *id017
-        position: *id018
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 150
+        level:
+          type: string
+          maxLength: 100
+        position:
+          type: integer
+          minimum: 0
       required:
       - name
     UpdateSkillRequest:
       type: object
       additionalProperties: false
-      properties: *id019
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 150
+        level:
+          type: string
+          maxLength: 100
+        position:
+          type: integer
+          minimum: 0
     SkillCategory:
       type: object
       properties:
-        id: *id004
+        id:
+          type: string
+          format: uuid
         skills:
           type: array
           items:
             $ref: '#/components/schemas/Skill'
-        title: &id020
+        title:
           type: string
           minLength: 1
           maxLength: 255
-        icon: &id021
+        icon:
           type: string
           maxLength: 30
-        position: &id022
+        position:
           type: integer
           minimum: 0
     CreateSkillCategoryRequest:
       type: object
       additionalProperties: false
-      properties: &id023
-        title: *id020
-        icon: *id021
-        position: *id022
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 255
+        icon:
+          type: string
+          maxLength: 30
+        position:
+          type: integer
+          minimum: 0
       required:
       - title
     UpdateSkillCategoryRequest:
       type: object
       additionalProperties: false
-      properties: *id023
-    Certification:
-      type: object
       properties:
-        id: *id004
-        title: &id024
+        title:
           type: string
           minLength: 1
           maxLength: 255
-        issuer: &id025
+        icon:
+          type: string
+          maxLength: 30
+        position:
+          type: integer
+          minimum: 0
+    Certification:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+          minLength: 1
+          maxLength: 255
+        issuer:
           type: string
           maxLength: 255
-        issuedDate: &id026
+        issuedDate:
           type: string
           maxLength: 100
-        credentialId: &id027
+        credentialId:
           type: string
           maxLength: 255
-        pdfName: &id028
+        pdfName:
           type: string
           nullable: true
           maxLength: 255
-        pdfData: &id029
+        pdfData:
           type: string
           nullable: true
           description: PDF as a base64 data URL
-        position: &id030
+        position:
           type: integer
           minimum: 0
     CreateCertificationRequest:
       type: object
       additionalProperties: false
-      properties: &id031
-        title: *id024
-        issuer: *id025
-        issuedDate: *id026
-        credentialId: *id027
-        pdfName: *id028
-        pdfData: *id029
-        position: *id030
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 255
+        issuer:
+          type: string
+          maxLength: 255
+        issuedDate:
+          type: string
+          maxLength: 100
+        credentialId:
+          type: string
+          maxLength: 255
+        pdfName:
+          type: string
+          nullable: true
+          maxLength: 255
+        pdfData:
+          type: string
+          nullable: true
+          description: PDF as a base64 data URL
+        position:
+          type: integer
+          minimum: 0
       required:
       - title
     UpdateCertificationRequest:
       type: object
       additionalProperties: false
-      properties: *id031
-    Project:
-      type: object
       properties:
-        id: *id004
-        title: &id033
+        title:
           type: string
           minLength: 1
           maxLength: 255
-        status: &id034
-          $ref: '#/components/schemas/ProjectStatus'
-        period: &id035
+        issuer:
+          type: string
+          maxLength: 255
+        issuedDate:
           type: string
           maxLength: 100
-        role: &id036
+        credentialId:
+          type: string
+          maxLength: 255
+        pdfName:
+          type: string
+          nullable: true
+          maxLength: 255
+        pdfData:
+          type: string
+          nullable: true
+          description: PDF as a base64 data URL
+        position:
+          type: integer
+          minimum: 0
+    Project:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+          minLength: 1
+          maxLength: 255
+        status:
+          $ref: '#/components/schemas/ProjectStatus'
+        period:
+          type: string
+          maxLength: 100
+        role:
           type: string
           maxLength: 200
-        shortSummary: &id037
+        shortSummary:
           type: string
-        fullDescription: &id038
+        fullDescription:
           type: string
-        tags: &id039
+        tags:
           type: array
-          items: *id032
-        repoUrl: &id040
+          items:
+            type: string
+        repoUrl:
           type: string
-        demoUrl: &id041
+        demoUrl:
           type: string
-        screenshot: &id042
+        screenshot:
           type: string
           nullable: true
           description: Image as a base64 data URL
-        position: &id043
+        position:
           type: integer
           minimum: 0
     CreateProjectRequest:
       type: object
       additionalProperties: false
-      properties: &id044
-        title: *id033
-        status: *id034
-        period: *id035
-        role: *id036
-        shortSummary: *id037
-        fullDescription: *id038
-        tags: *id039
-        repoUrl: *id040
-        demoUrl: *id041
-        screenshot: *id042
-        position: *id043
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 255
+        status:
+          $ref: '#/components/schemas/ProjectStatus'
+        period:
+          type: string
+          maxLength: 100
+        role:
+          type: string
+          maxLength: 200
+        shortSummary:
+          type: string
+        fullDescription:
+          type: string
+        tags:
+          type: array
+          items:
+            type: string
+        repoUrl:
+          type: string
+        demoUrl:
+          type: string
+        screenshot:
+          type: string
+          nullable: true
+          description: Image as a base64 data URL
+        position:
+          type: integer
+          minimum: 0
       required:
       - title
     UpdateProjectRequest:
       type: object
       additionalProperties: false
-      properties: *id044
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 255
+        status:
+          $ref: '#/components/schemas/ProjectStatus'
+        period:
+          type: string
+          maxLength: 100
+        role:
+          type: string
+          maxLength: 200
+        shortSummary:
+          type: string
+        fullDescription:
+          type: string
+        tags:
+          type: array
+          items:
+            type: string
+        repoUrl:
+          type: string
+        demoUrl:
+          type: string
+        screenshot:
+          type: string
+          nullable: true
+          description: Image as a base64 data URL
+        position:
+          type: integer
+          minimum: 0
     ContactMessage:
       type: object
       properties:
-        id: *id004
-        name: *id032
-        email: *id032
-        message: *id032
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+        email:
+          type: string
+        message:
+          type: string
         createdAt:
           type: string
           format: date-time
@@ -1292,11 +1534,14 @@ components:
           enum:
           - fail
           - error
-        message: *id032
+        message:
+          type: string
         errors:
           type: array
           items:
             type: object
             properties:
-              field: *id032
-              message: *id032
+              field:
+                type: string
+              message:
+                type: string
