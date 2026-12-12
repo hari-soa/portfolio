@@ -9,7 +9,8 @@
     "build": "tsc",
     "start": "node dist/index.js",
     "test:e2e": "cypress run",
-    "cypress:open": "cypress open"
+    "cypress:open": "cypress open",
+    "check:spec": "node scripts/checkOpenApiSpec.js"
   },
   "license": "MIT",
   "dependencies": {
