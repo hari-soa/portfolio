@@ -3,6 +3,7 @@ import swaggerUi from "swagger-ui-express";
 import cors from "cors";
 import helmet from "helmet";
 import { globalErrorHandler } from "./middlewares/errorHandler";
+import { createRateLimiter } from "./middlewares/rateLimiter";
 import { createSpecificationMiddleware } from "./middlewares/validateMiddlewares";
 import { AppError } from "./utils/AppError";
 import { connectDB } from "./config/db";
@@ -17,6 +18,10 @@ import {
 
 const DEFAULT_PORT = 3000;
 const JSON_BODY_LIMIT = "15mb";
+const ONE_HOUR_MS = 60 * 60 * 1000;
+const FIFTEEN_MINUTES_MS = 15 * 60 * 1000;
+const DEFAULT_CONTACT_LIMIT = 5;
+const DEFAULT_LOGIN_LIMIT = 10;
 
 const app = express();
 const PORT = Number(process.env.PORT) || DEFAULT_PORT;
@@ -29,6 +34,8 @@ app.use(
   }),
 );
 
+app.set("trust proxy", 1);
+
 app.use(helmet({ crossOriginResourcePolicy: { policy: "cross-origin" } }));
 app.use(cors());
 app.use(express.json({ limit: JSON_BODY_LIMIT }));
@@ -36,6 +43,24 @@ app.use(express.json({ limit: JSON_BODY_LIMIT }));
 app.get("/", (_req, res) => {
   res.status(200).json({ status: "success", data: { api: API_PREFIX, documentation: DOCS_PATH, specification: SPEC_PATH } });
 });
+
+app.post(
+  `${API_PREFIX}/contact`,
+  createRateLimiter(
+    Number(process.env.CONTACT_RATE_LIMIT) || DEFAULT_CONTACT_LIMIT,
+    ONE_HOUR_MS,
+    "Too many messages, please try again later",
+  ),
+);
+
+app.post(
+  `${API_PREFIX}/auth/login`,
+  createRateLimiter(
+    Number(process.env.LOGIN_RATE_LIMIT) || DEFAULT_LOGIN_LIMIT,
+    FIFTEEN_MINUTES_MS,
+    "Too many login attempts, please try again later",
+  ),
+);
 
 app.use(createSpecificationMiddleware());
 
