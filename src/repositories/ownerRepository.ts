@@ -20,6 +20,13 @@ export const ownerRepository = {
     return rows.length > 0;
   },
 
+  findFirstEmail: async (): Promise<string | null> => {
+    const { rows } = await pool.query<{ email: string }>(
+      `SELECT email FROM owners ORDER BY created_at ASC LIMIT 1;`,
+    );
+    return rows[0]?.email ?? null;
+  },
+
   findByEmail: async (email: string): Promise<OwnerCredentials | null> => {
     const { rows } = await pool.query<OwnerCredentials>(
       `SELECT ${OWNER_COLUMNS} FROM owners WHERE LOWER(email) = LOWER($1) LIMIT 1;`,
