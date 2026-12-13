@@ -87,10 +87,25 @@ jobs:
       - name: Create the database schema
         run: psql "postgresql://postgres:postgres@localhost:5432/portfolio_test" -v ON_ERROR_STOP=1 -f src/db/schema.sql
 
+      - name: Start the API
+        run: |
+          nohup npm start > server.log 2>&1 &
+          for attempt in $(seq 1 30); do
+            if curl -sf http://localhost:3000 > /dev/null; then
+              exit 0
+            fi
+            sleep 2
+          done
+          cat server.log
+          exit 1
+
       - name: Run Cypress tests
-        uses: cypress-io/github-action@v6
-        with:
-          install: false
-          start: npm start
-          wait-on: "http://localhost:3000"
-          wait-on-timeout: 60
+        run: |
+          set +e
+          npx cypress run 2>&1 | tee cypress.log
+          status=${PIPESTATUS[0]}
+          if [ "$status" -ne 0 ]; then
+            echo "::error title=Cypress failed::$(tail -60 cypress.log | sed 's/\x1b\[[0-9;]*[a-zA-Z]//g' | tr '\n' '|')"
+            echo "::error title=API log::$(tail -30 server.log | tr '\n' '|')"
+          fi
+          exit $status
