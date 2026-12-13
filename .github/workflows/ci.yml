@@ -100,12 +100,4 @@ jobs:
           exit 1
 
       - name: Run Cypress tests
-        run: |
-          set +e
-          npx cypress run 2>&1 | tee cypress.log
-          status=${PIPESTATUS[0]}
-          if [ "$status" -ne 0 ]; then
-            echo "::error title=Cypress failed::$(grep -v '^ *[│├┌└]' cypress.log | grep -E -B2 -A14 'failing|Error' | head -90 | sed 's/\x1b\[[0-9;]*[a-zA-Z]//g' | tr '\n' '|')"
-            echo "::error title=API log::$(tail -30 server.log | tr '\n' '|')"
-          fi
-          exit $status
+        run: npx cypress run
