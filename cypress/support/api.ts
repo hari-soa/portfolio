@@ -23,8 +23,18 @@ export const api = (
     failOnStatusCode: false,
   });
 
-export const loginAsOwner = () =>
-  api("POST", "/auth/login", undefined, {
-    email: Cypress.env("ownerEmail"),
-    password: Cypress.env("ownerPassword"),
-  }).then((response) => response.body.data.token as string);
+interface OwnerCredentials {
+  ownerEmail: string;
+  ownerPassword: string;
+}
+
+export const ownerCredentials = () =>
+  cy.env<OwnerCredentials>(["ownerEmail", "ownerPassword"]);
+
+export const loginAsOwner = (): Cypress.Chainable<string> =>
+  ownerCredentials().then(({ ownerEmail, ownerPassword }) =>
+    api("POST", "/auth/login", undefined, {
+      email: ownerEmail,
+      password: ownerPassword,
+    }).then((response) => response.body.data.token as string),
+  );
